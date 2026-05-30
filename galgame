@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>十七岁的夏天</title>
+<style>
+/* ============ RESET & GLOBAL ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  overflow:hidden;background:#000;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  height:100dvh;width:100vw;
+}
+
+/* ============ GAME CONTAINER ============ */
+#game-container{
+  position:relative;width:100%;height:100%;
+  max-width:1280px;max-height:720px;
+  margin:0 auto;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  background:#2a1f18;
+}
+@media(max-width:768px){
+  #game-container{aspect-ratio:auto;max-height:100dvh;}
+}
+
+/* ============ BACKGROUND LAYER ============ */
+#bg-layer{
+  position:absolute;inset:0;z-index:0;
+  transition:background 0.6s ease;
+}
+
+/* --- Scene backgrounds --- */
+.bg-classroom{
+  background:
+    radial-gradient(ellipse at 80% 60%,rgba(255,220,160,0.7) 0%,transparent 55%),
+    radial-gradient(ellipse at 75% 45%,rgba(255,250,220,0.6) 0%,transparent 45%),
+    linear-gradient(180deg,#5a4538 0%,#7a5a40 30%,#9a7050 60%,#6a4a3a 100%);
+}
+.bg-classroom::before{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,transparent 72%,rgba(255,220,160,0.15) 72%,rgba(255,220,160,0.15) 76%,transparent 76%),
+    linear-gradient(0deg,transparent 0%,transparent 50%,rgba(0,0,0,0.3) 50%,rgba(0,0,0,0.3) 52%,transparent 52%,transparent 55%,rgba(0,0,0,0.25) 55%,rgba(0,0,0,0.25) 57%,transparent 57%);
+  pointer-events:none;
+}
+.bg-hallway{
+  background:
+    linear-gradient(180deg,#aabbcc 0%,#8899aa 40%,#778899 70%,#667788 100%);
+}
+.bg-hallway::before{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,0.2),transparent 20%,transparent 80%,rgba(0,0,0,0.2)),
+    linear-gradient(0deg,transparent 0%,transparent 20%,rgba(255,255,255,0.1) 20%,rgba(255,255,255,0.05) 22%,transparent 22%,transparent 45%,rgba(255,255,255,0.08) 45%,rgba(255,255,255,0.03) 47%,transparent 47%);
+  pointer-events:none;
+}
+.bg-rooftop{
+  background:
+    linear-gradient(180deg,#4a6fa5 0%,#7b9ec7 15%,#e8a87c 35%,#d4745c 50%,#c44a6a 70%,#3a2a4a 100%);
+  overflow:hidden;
+}
+.bg-rooftop::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 38%,rgba(255,200,150,0.5) 0%,transparent 50%);
+  pointer-events:none;
+}
+.bg-library{
+  background:
+    linear-gradient(180deg,#6a4a38 0%,#8a6048 30%,#7a5038 60%,#5a3a28 100%);
+}
+.bg-library::before{
+  content:'';position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(90deg,transparent 0px,transparent 28px,rgba(0,0,0,0.15) 28px,rgba(0,0,0,0.15) 30px),
+    linear-gradient(0deg,transparent 60%,rgba(0,0,0,0.1) 60%,rgba(0,0,0,0.1) 62%,transparent 62%);
+  pointer-events:none;
+}
+.bg-schoolgate{
+  background:
+    linear-gradient(180deg,#5a3a5a 0%,#a06a8a 25%,#e0948a 45%,#f5c0a0 60%,#d48090 80%,#7a4060 100%);
+}
+.bg-schoolgate::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:30%;
+  background:linear-gradient(0deg,rgba(0,0,0,0.3),transparent);
+  pointer-events:none;
+}
+.bg-sakura{
+  background:
+    linear-gradient(180deg,#f5c4d0 0%,#f0b8c8 20%,#e8a0b4 50%,#d08090 80%,#c06070 100%);
+}
+
+/* ============ CHARACTER LAYER ============ */
+#character-layer{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  display:flex;justify-content:center;align-items:flex-end;
+  padding-bottom:180px;gap:50px;
+}
+.char-card{
+  display:flex;flex-direction:column;align-items:center;
+  transition:transform 0.5s ease,opacity 0.5s ease,filter 0.4s ease;
+  transform:translateY(0);opacity:1;
+}
+.char-card.off{opacity:0.35;transform:translateY(10px);filter:grayscale(40%) brightness(0.7);}
+.char-card.speaking{opacity:1;transform:translateY(-10px);filter:none;}
+.char-card.speaking canvas{
+  filter:drop-shadow(0 0 18px rgba(255,240,200,0.8)) drop-shadow(0 0 40px rgba(255,200,150,0.5));
+}
+.char-card.hidden{opacity:0;transform:translateY(40px);pointer-events:none;}
+
+.char-canvas{
+  display:block;border-radius:16px;
+  width:130px;height:205px;
+  transition:filter 0.4s ease;
+}
+
+.char-name{
+  margin-top:6px;color:#fff;font-size:14px;
+  background:rgba(0,0,0,0.5);padding:3px 16px;border-radius:10px;
+  letter-spacing:2px;
+}
+
+/* ============ CG OVERLAY ============ */
+#cg-overlay{
+  position:absolute;top:0;left:0;right:0;height:58%;z-index:45;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 1s ease;
+  padding-top:2%;
+}
+#cg-overlay.show{opacity:1;}
+#cg-canvas{
+  max-width:90%;max-height:100%;border-radius:16px;
+  box-shadow:0 0 60px rgba(0,0,0,0.6),0 0 120px rgba(0,0,0,0.3);
+}
+
+/* ============ DIALOGUE BOX ============ */
+#textbox-container{
+  position:absolute;bottom:0;left:0;right:0;z-index:10;
+  padding:0 20px 16px;
+}
+#textbox{
+  background:linear-gradient(180deg,rgba(20,18,30,0.88),rgba(15,13,22,0.94));
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px;padding:16px 24px 18px;
+  position:relative;min-height:110px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 -4px 30px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.05);
+}
+#speaker-tag{
+  position:absolute;top:-28px;left:24px;
+  background:rgba(20,18,30,0.9);color:#f0d8a0;
+  padding:4px 18px;border-radius:8px 8px 0 0;
+  font-size:15px;font-weight:bold;letter-spacing:2px;
+  border:1px solid rgba(255,255,255,0.1);
+  border-bottom:none;
+  transition:opacity 0.3s;
+}
+#speaker-tag.hidden{opacity:0;}
+#dialogue-text{
+  color:#e8e0d0;font-size:18px;line-height:1.8;
+  min-height:60px;letter-spacing:1px;
+  transition:color 0.3s;
+}
+#dialogue-text .char-highlight{color:#f0c870;}
+#click-indicator{
+  position:absolute;bottom:8px;right:20px;
+  color:rgba(255,255,255,0.4);font-size:20px;
+  animation:blink 1.2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:0.3;}50%{opacity:1;}}
+
+/* ============ CHOICES ============ */
+#choices-container{
+  position:absolute;bottom:150px;left:50%;transform:translateX(-50%);
+  z-index:12;display:flex;flex-direction:column;gap:10px;
+  width:80%;max-width:500px;
+}
+#choices-container.hidden{display:none;}
+.choice-btn{
+  background:linear-gradient(135deg,rgba(40,35,55,0.9),rgba(30,25,42,0.9));
+  border:1px solid rgba(255,220,180,0.3);border-radius:10px;
+  color:#e8d8c0;padding:14px 24px;font-size:17px;
+  cursor:pointer;text-align:center;letter-spacing:1px;
+  transition:all 0.25s ease;
+  backdrop-filter:blur(5px);
+}
+.choice-btn:hover{
+  background:linear-gradient(135deg,rgba(60,45,70,0.95),rgba(45,35,55,0.95));
+  border-color:rgba(255,220,180,0.6);
+  color:#fff;transform:scale(1.02);
+  box-shadow:0 0 24px rgba(255,200,150,0.2);
+}
+.choice-btn:active{transform:scale(0.98);}
+
+/* ============ TITLE SCREEN ============ */
+#title-screen{
+  position:absolute;inset:0;z-index:50;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#1a0a20 0%,#2a1530 30%,#4a2545 60%,#2a1520 100%);
+  transition:opacity 0.8s ease;
+}
+#title-screen.hidden{opacity:0;pointer-events:none;}
+#title-screen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 30%,rgba(255,180,200,0.15) 0%,transparent 60%),
+    radial-gradient(ellipse at 30% 70%,rgba(255,150,180,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 70% 70%,rgba(255,150,180,0.08) 0%,transparent 50%);
+}
+#title-screen>*{position:relative;z-index:1;}
+#game-title{
+  font-size:clamp(28px,5vw,48px);color:#f0c8b0;letter-spacing:6px;
+  text-shadow:0 0 40px rgba(255,180,160,0.5),0 2px 4px rgba(0,0,0,0.5);
+  margin-bottom:8px;font-weight:bold;
+}
+#game-subtitle{
+  font-size:clamp(13px,2vw,16px);color:rgba(255,200,180,0.6);
+  letter-spacing:4px;margin-bottom:48px;
+}
+#start-btn{
+  background:transparent;border:1px solid rgba(255,200,170,0.5);
+  color:#e8c8b0;padding:14px 48px;font-size:18px;letter-spacing:4px;
+  cursor:pointer;border-radius:30px;
+  transition:all 0.4s ease;font-family:inherit;
+}
+#start-btn:hover{
+  background:rgba(255,200,170,0.1);
+  border-color:rgba(255,200,170,0.8);
+  box-shadow:0 0 30px rgba(255,180,150,0.25);
+  color:#fff;
+}
+#load-btn{
+  background:transparent;border:none;color:rgba(255,200,180,0.4);
+  padding:10px 24px;font-size:13px;cursor:pointer;letter-spacing:2px;
+  margin-top:16px;font-family:inherit;transition:color 0.3s;
+}
+#load-btn:hover{color:rgba(255,200,180,0.8);}
+#load-btn.no-save{opacity:0.3;pointer-events:none;}
+
+/* ============ ENDING SCREEN ============ */
+#ending-screen{
+  position:absolute;inset:0;z-index:50;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:5%;
+  background:linear-gradient(180deg,transparent 0%,transparent 55%,rgba(10,5,12,0.7) 65%,rgba(10,5,12,0.95) 80%,#0a0510 100%);
+  transition:opacity 0.8s ease;opacity:0;pointer-events:none;
+}
+#ending-screen.show{opacity:1;pointer-events:auto;}
+#ending-title{font-size:clamp(22px,3.5vw,36px);color:#f0c8b0;letter-spacing:4px;
+  text-shadow:0 0 30px rgba(255,180,160,0.4);margin-bottom:10px;}
+#ending-subtitle{font-size:14px;color:rgba(255,200,180,0.6);letter-spacing:2px;
+  margin-bottom:6px;text-align:center;max-width:80%;}
+#ending-text{font-size:15px;color:rgba(255,255,255,0.75);letter-spacing:1px;
+  text-align:center;max-width:75%;line-height:1.9;margin-bottom:28px;}
+#restart-btn{
+  background:transparent;border:1px solid rgba(255,200,170,0.5);
+  color:#e8c8b0;padding:12px 40px;font-size:16px;letter-spacing:3px;
+  cursor:pointer;border-radius:25px;font-family:inherit;
+  transition:all 0.3s ease;
+}
+#restart-btn:hover{
+  background:rgba(255,200,170,0.1);border-color:rgba(255,200,170,0.8);color:#fff;
+}
+
+/* ============ UI BAR ============ */
+#ui-bar{
+  position:absolute;top:0;right:0;z-index:20;
+  display:flex;gap:4px;padding:8px 12px;
+}
+.ui-btn{
+  background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);
+  color:rgba(255,255,255,0.6);padding:5px 12px;border-radius:6px;
+  cursor:pointer;font-size:12px;letter-spacing:1px;font-family:inherit;
+  transition:all 0.2s;
+}
+.ui-btn:hover{background:rgba(255,255,255,0.1);color:#fff;}
+.ui-btn.active{background:rgba(255,200,150,0.2);border-color:rgba(255,200,150,0.4);color:#f0c890;}
+
+/* ============ PARTICLES (cherry blossoms) ============ */
+.petal{
+  position:absolute;z-index:2;pointer-events:none;
+  width:10px;height:10px;border-radius:50% 0 50% 0;
+  background:rgba(255,180,190,0.7);
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg) translateX(0);opacity:1;}
+  100%{transform:translateY(105vh) rotate(720deg) translateX(var(--drift));opacity:0;}
+}
+
+/* ============ SETTINGS PANEL ============ */
+#settings-panel{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:40;background:rgba(20,15,30,0.95);border-radius:16px;
+  border:1px solid rgba(255,255,255,0.15);padding:28px 32px;
+  display:flex;flex-direction:column;gap:16px;
+  min-width:280px;backdrop-filter:blur(10px);
+  transition:opacity 0.3s,transform 0.3s;
+}
+#settings-panel.hidden{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(0.95);}
+#settings-panel label{color:#c8c0b0;font-size:14px;letter-spacing:1px;}
+#settings-panel input[type=range]{width:100%;accent-color:#e8a080;}
+#settings-panel .setting-row{display:flex;justify-content:space-between;align-items:center;}
+.speed-val{color:#e8a080;font-size:13px;min-width:40px;text-align:right;}
+#settings-close{
+  background:transparent;border:1px solid rgba(255,255,255,0.2);
+  color:#c8c0b0;padding:8px 20px;border-radius:8px;cursor:pointer;
+  font-family:inherit;letter-spacing:1px;transition:all 0.2s;
+  align-self:center;
+}
+#settings-close:hover{background:rgba(255,255,255,0.05);color:#fff;}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:768px){
+  #textbox{padding:12px 16px 14px;min-height:100px;}
+  #dialogue-text{font-size:16px;line-height:1.7;min-height:50px;}
+  #speaker-tag{font-size:13px;top:-24px;left:16px;padding:3px 14px;}
+  #choices-container{bottom:130px;width:90%;}
+  .choice-btn{padding:12px 18px;font-size:15px;}
+  .char-canvas{width:100px;height:158px;}
+  #character-layer{padding-bottom:140px;gap:28px;}
+  .char-name{font-size:12px;}
+  #ui-bar{padding:4px 8px;gap:2px;}
+  .ui-btn{padding:4px 10px;font-size:11px;}
+  #settings-panel{min-width:240px;padding:20px 24px;gap:12px;}
+  #cg-canvas{max-width:95%;max-height:70%;}
+}
+@media(max-width:400px){
+  #textbox{padding:8px 12px 10px;min-height:90px;border-radius:8px;}
+  #dialogue-text{font-size:14px;line-height:1.6;}
+  #speaker-tag{font-size:12px;top:-20px;left:10px;padding:2px 10px;}
+  .char-canvas{width:72px;height:114px;}
+  #character-layer{padding-bottom:110px;gap:16px;}
+  .choice-btn{font-size:14px;padding:10px 14px;}
+  #game-title{font-size:24px;letter-spacing:3px;}
+}
+</style>
+</head>
+<body>
+
+<div id="game-container">
+
+  <!-- Background -->
+  <div id="bg-layer" class="bg-classroom"></div>
+
+  <!-- Cherry blossom particles container -->
+  <div id="particles"></div>
+
+  <!-- Characters -->
+  <div id="character-layer"></div>
+
+  <!-- Title Screen -->
+  <div id="title-screen">
+    <div id="game-title">十七岁的夏天</div>
+    <div id="game-subtitle">—— 有些话，只在十七岁才敢说 ——</div>
+    <button id="start-btn" onclick="startGame()">开 始 游 戏</button>
+    <button id="load-btn" class="no-save" onclick="loadGame()">继 续 游 戏</button>
+  </div>
+
+  <!-- CG Overlay -->
+  <div id="cg-overlay"><canvas id="cg-canvas"></canvas></div>
+
+  <!-- Ending Screen -->
+  <div id="ending-screen">
+    <div id="ending-title"></div>
+    <div id="ending-subtitle"></div>
+    <div id="ending-text"></div>
+    <button id="restart-btn" onclick="restartGame()">回 到 标 题</button>
+  </div>
+
+  <!-- UI Bar -->
+  <div id="ui-bar">
+    <button class="ui-btn" onclick="toggleAuto()" id="btn-auto" title="自动模式">自动</button>
+    <button class="ui-btn" onclick="toggleSettings()" id="btn-settings" title="设置">设置</button>
+    <button class="ui-btn" onclick="saveGame()" id="btn-save" title="存档">存档</button>
+    <button class="ui-btn" onclick="loadGame()" id="btn-load" title="读档">读档</button>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settings-panel" class="hidden">
+    <div class="setting-row">
+      <label>文字速度</label>
+      <span class="speed-val" id="speed-val">30ms</span>
+    </div>
+    <input type="range" id="speed-slider" min="5" max="80" value="30" oninput="updateSpeed(this.value)">
+    <button id="settings-close" onclick="toggleSettings()">关 闭</button>
+  </div>
+
+  <!-- Dialogue Box -->
+  <div id="textbox-container">
+    <div id="textbox">
+      <div id="speaker-tag" class="hidden"></div>
+      <div id="dialogue-text"></div>
+      <div id="click-indicator">▼</div>
+    </div>
+  </div>
+
+  <!-- Choices -->
+  <div id="choices-container" class="hidden"></div>
+
+</div>
+
+<script>
+// ==================== GAME SCRIPT ====================
+const SCENES = {
+  // Scene 0: 教室 - 暑假前最后一天
+  s00:{s:'旁白',t:'七月，教室里闷热得像蒸笼。窗外蝉鸣声一阵高过一阵。'},
+  s01:{s:'旁白',t:'黑板上，班主任写下了"暑假注意安全"六个大字。'},
+  s02:{s:'老师',t:'同学们，高二结束了。下学期回来，你们就是高三了。暑假别光顾着玩。'},
+  s03:{s:'旁白',t:'教室里响起稀稀拉拉的回应。大部分人心早就飞到了窗外。'},
+  s04:{s:'陈浩',t:'嘿，林默！暑假什么打算？要不要一起去打篮球？',c:['chenhao']},
+  s05:{s:'旁白',t:'我摇了摇头。陈浩耸耸肩，拎着书包跑出了教室。',c:[]},
+
+  // Scene 1: 走廊偶遇
+  s06:{s:'旁白',t:'教室里的人越来越少。夕阳从窗外斜斜地照进来，把一切都镀成了金色。'},
+  s07:{s:'旁白',t:'我收拾好书包，抬起头——'},
+  s08:{s:'旁白',t:'苏晚晴正站在窗边，低头整理她的书本。夕阳落在她的侧脸上，睫毛投下细碎的影子。'},
+  s09:{s:'旁白',t:'我走出教室。走廊里人潮正在散去，脚步声渐渐稀疏。',bg:'hallway'},
+  s10:{s:'旁白',t:'前面几步远的地方，苏晚晴抱着一叠厚厚的书本走着。'},
+  s11:{s:'旁白',t:'忽然——哗啦一声。书本从她怀里滑落，散了一地。'},
+  s12:{s:'苏晚晴',t:'啊……',c:['wanqing']},
+  s13:{s:'旁白',t:'她慌忙蹲下来，手忙脚乱地捡。走廊里已经没别人了。'},
+  // → CHOICE 1
+
+  // Scene 2a: 帮忙 → 天台
+  s14a:{s:'旁白',t:'我快步走上前，蹲下来帮她捡起散落的书本。'},
+  s15a:{s:'旁白',t:'一本淡蓝色的笔记本翻开在地上。我无意间瞥见上面清秀的字迹——"想去北京"。'},
+  s16a:{s:'苏晚晴',t:'谢谢你，林默同学！',c:['wanqing']},
+  s17a:{s:'苏晚晴',t:'那个……要不要去天台透透气？反正放学了。'},
+  s18a:{s:'旁白',t:'我点了点头。',bg:'rooftop'},
+  s19a:{s:'旁白',t:'天台的风很大，吹得她的头发轻轻飘起来。夕阳正缓缓沉入远山的怀抱。'},
+  s20a:{s:'苏晚晴',t:'我最喜欢这个时候的天空了。感觉……整个世界都安静下来了。'},
+  s21a:{s:'苏晚晴',t:'林默，你毕业后想去哪里？'},
+  s22a:{s:'旁白',t:'她忽然转过头看着我，眼睛里倒映着橙红色的晚霞。'},
+  s23a:{s:'旁白',t:'风吹过天台，带起她的发梢。我的心跳忽然漏了一拍。'},
+  // → CHOICE 2a
+
+  // Scene 2b: 没帮忙 → 独自回家
+  s14b:{s:'旁白',t:'我停下脚步。犹豫了几秒，最终还是转身走向了楼梯。',bg:'hallway',c:[]},
+  s15b:{s:'旁白',t:'身后传来她独自收拾书本的声响。我没有回头。'},
+  s16b:{s:'旁白',t:'校道上，夕阳把我的影子拉得很长很长。',bg:'schoolgate'},
+  s17b:{s:'旁白',t:'蝉鸣聒噪。不知道为什么，心里空落落的。'},
+  s18b:{s:'旁白',t:'这个夏天才刚刚开始，却好像……已经错过了什么。'},
+  // → 直接跳到 Scene 3c
+
+  // Scene 3a: 图书馆-亲密（flag.help && flag.dream）
+  s24a:{s:'旁白',t:'暑假的图书馆，安静得能听见笔尖划过纸面的声音。',bg:'library'},
+  s25a:{s:'旁白',t:'苏晚晴坐在我对面，正对着一道数学题愁眉苦脸。'},
+  s26a:{s:'苏晚晴',t:'数学真的好难啊……林默，这道题你会吗？',c:['wanqing']},
+  s27a:{s:'旁白',t:'她凑过来，淡淡的洗发水香味飘进鼻腔。我差点握不住笔。'},
+  s28a:{s:'苏晚晴',t:'对了——你暑假天天来图书馆吗？'},
+  s29a:{s:'苏晚晴',t:'那我们要不要一起复习？互相监督！我数学不好，你英语不好，刚好互补。'},
+  s30a:{s:'旁白',t:'她的眼睛亮晶晶的。我忽然想起天台那天，她眼里倒映着的晚霞。'},
+  s31a:{s:'旁白',t:'心跳声掩盖了图书馆的安静。有些话，堵在喉咙里，像夏天的蝉鸣一样躁动。'},
+  // → CHOICE 3a
+
+  // Scene 3b: 图书馆-友好（flag.help && !flag.dream）
+  s24b:{s:'旁白',t:'暑假的图书馆，我在角落里找了个位置复习。',bg:'library'},
+  s25b:{s:'旁白',t:'几天后，苏晚晴也来了。她朝我笑了笑，坐在了不远处的另一张桌子。'},
+  s26b:{s:'苏晚晴',t:'好巧，你也在这里复习啊。',c:['wanqing']},
+  s27b:{s:'旁白',t:'我们寒暄了几句，然后各自埋头看书。'},
+  s28b:{s:'旁白',t:'偶尔抬头，能看到她认真的侧脸。阳光穿过百叶窗，在她身上投下一道道光影。'},
+  s29b:{s:'旁白',t:'这样安静的距离，好像也挺好的。有些话，也许不说才是最好的。'},
+  // → Ending B
+
+  // Scene 3c: 独自暑假（!flag.help）
+  s24c:{s:'旁白',t:'暑假的日子平淡而漫长。',bg:'library'},
+  s25c:{s:'旁白',t:'我每天一个人来图书馆，一个人回家。日子像白开水一样，无味但解渴。'},
+  s26c:{s:'旁白',t:'偶尔在图书馆看到苏晚晴，她总是坐在靠窗的位置，专注地看着书。',c:['wanqing']},
+  s27c:{s:'旁白',t:'有几次，我想走过去说点什么。但话到嘴边，又咽了回去。'},
+  s28c:{s:'旁白',t:'蝉鸣声渐渐弱了。暑假快结束了。'},
+  s29c:{s:'旁白',t:'我有时候会想——如果那天在走廊里，我停了下来，一切会不会不一样？'},
+  s30c:{s:'旁白',t:'但青春大概就是这样吧。跌跌撞撞的，在遗憾中一点点学会成长。'},
+  // → Ending C
+
+  // Ending A 前奏: 告白
+  e_a0:{s:'旁白',t:'我深吸一口气。'},
+  e_a1:{s:'旁白',t:'"苏晚晴。"我叫了她的名字。'},
+  e_a2:{s:'苏晚晴',t:'嗯？',c:['wanqing']},
+  e_a3:{s:'旁白',t:'"我……我也想去北京。"'},
+  e_a4:{s:'旁白',t:'她愣住了。笔从她指尖滑落，在桌上滚了两圈。'},
+  e_a5:{s:'苏晚晴',t:'你……你说什么？'},
+  e_a6:{s:'旁白',t:'"我说，我想和你一起去北京。不是因为我想去北京，是因为——"'},
+  e_a7:{s:'旁白',t:'我看着她，心脏像是要从胸腔里跳出来。'},
+  e_a8:{s:'旁白',t:'"因为，你在那里。"'},
+  e_a9:{s:'苏晚晴',t:'……笨蛋。'},
+  e_a10:{s:'旁白',t:'她的眼眶微微泛红，但嘴角却弯了起来。'},
+  e_a11:{s:'苏晚晴',t:'知不知道我等这句话……等了多久。'},
+  e_a12:{s:'旁白',t:'窗外的樱花树沙沙作响，像在为夏天鼓掌。'},
+
+  // Ending B 前奏: 沉默
+  e_b0:{s:'旁白',t:'我张了张嘴，最终什么都没有说。'},
+  e_b1:{s:'旁白',t:'她低下头，继续做她的习题。'},
+  e_b2:{s:'旁白',t:'窗外的阳光缓缓移动。这个安静的午后，和许多个午后一样，结束了。'},
+  e_b3:{s:'旁白',t:'后来我常常想——如果当时……'},
+  e_b4:{s:'旁白',t:'但也许，有些美好，恰恰因为它没有被说出口。'},
+};
+
+// ==================== CHOICE DEFINITIONS ====================
+const CHOICES = {
+  // Choice 1: 走廊 - 要不要帮她
+  c1:{
+    prompt:'要怎么做？',
+    options:[
+      {text:'帮她捡起书本',next:'s14a',setFlag:{help:true}},
+      {text:'假装没看见，走开',next:'s14b',setFlag:{help:false}},
+    ]
+  },
+  // Choice 2a: 天台 - 要不要告诉她想去北京
+  c2a:{
+    prompt:'要怎么回答？',
+    options:[
+      {text:'"我也想去北京"',next:'s24a',setFlag:{dream:true}},
+      {text:'转移话题，聊点别的',next:'s24b',setFlag:{dream:false}},
+    ]
+  },
+  // Choice 3a: 图书馆 - 告白还是沉默
+  c3a:{
+    prompt:'心里的话，要说出来吗？',
+    options:[
+      {text:'鼓起勇气告白',next:'e_a0',setFlag:{confess:true}},
+      {text:'把话藏在心里',next:'e_b0',setFlag:{confess:false}},
+    ]
+  },
+};
+
+// ==================== SCENE FLOW ====================
+const FLOW = {
+  's08':'s09',
+  's13':'c1',
+  's23a':'c2a',
+  's18b':'s24c',
+  's31a':'c3a',
+  's29b':'e_b0',
+  's30c':'ending_c',
+  'e_a12':'ending_a',
+  'e_b4':'ending_b',
+};
+
+function getNext(lineId){
+  if(FLOW[lineId]) return FLOW[lineId];
+
+  // Format A: s00, s14a → s01, s15a (preserve leading zeros)
+  let m=lineId.match(/^s(\d+)([a-z]?)$/);
+  if(m){
+    const numStr=m[1], num=parseInt(numStr), suf=m[2]||'';
+    const next='s'+String(num+1).padStart(numStr.length,'0')+suf;
+    if(SCENES[next]) return next;
+  }
+
+  // Format B: e_a0, e_b4 → e_a1, e_b5 (preserve leading zeros)
+  m=lineId.match(/^(e_)([a-z])(\d+)$/);
+  if(m){
+    const prefix=m[1], letter=m[2], numStr=m[3], num=parseInt(numStr);
+    const next=prefix+letter+String(num+1).padStart(numStr.length,'0');
+    if(SCENES[next]) return next;
+  }
+
+  return null;
+}
+
+// ==================== ENDING DEFINITIONS ====================
+const ENDINGS = {
+  ending_a:{
+    title:'夏日的约定',
+    subtitle:'—— True End ——',
+    text:'那个夏天，我们在图书馆里约定了一起去北京。\n后来的日子里，这个约定像一颗小小的星星，\n照亮了高三每一个疲惫的夜晚。\n\n十七岁的勇气，换来了一整个未来的可能性。\n这就是青春最好的模样。',
+    bg:'sakura',
+    petals:true,
+  },
+  ending_b:{
+    title:'未说出口的话',
+    subtitle:'—— Normal End ——',
+    text:'我们做了三年的好朋友。\n毕业那天，她去了北京的大学，我留在了南方的城市。\n偶尔还会在朋友圈看到她发的照片——\n她看起来很开心。这样就够了。\n\n有些话，没有说出口，也是一种温柔。\n遗憾，也是青春的一部分。',
+    bg:'schoolgate',
+    petals:false,
+  },
+  ending_c:{
+    title:'一个人的夏天',
+    subtitle:'—— Solo End ——',
+    text:'新学期开始的那天，我在走廊里又遇见了她。\n她和新朋友们有说有笑地走过，像一阵风。\n我们擦肩而过，她大概已经不记得那个走廊的傍晚了。\n\n但没关系。\n那个夏天教会了我——\n有些人值得你鼓起勇气，有些路，必须自己走。',
+    bg:'schoolgate',
+    petals:false,
+  },
+};
+
+// ==================== CANVAS CHARACTER DRAWING ====================
+function drawChibiBase(ctx,w,h,skin,hairColor,eyeColor,uniformTop,skirtColor,hasGlasses){
+  ctx.clearRect(0,0,w,h);
+  const s=w/130; // scale factor based on 130px width
+
+  // Skirt / pants
+  ctx.fillStyle=skirtColor;
+  ctx.beginPath();
+  ctx.moveTo(25*s,155*s); ctx.lineTo(105*s,155*s);
+  ctx.lineTo(115*s,195*s); ctx.lineTo(15*s,195*s);
+  ctx.closePath();ctx.fill();
+
+  // Legs
+  ctx.fillStyle=skin;
+  ctx.fillRect(35*s,190*s,16*s,12*s);
+  ctx.fillRect(79*s,190*s,16*s,12*s);
+
+  // Shoes
+  ctx.fillStyle='#2a1a10';
+  ctx.fillRect(30*s,197*s,22*s,6*s);
+  ctx.fillRect(78*s,197*s,22*s,6*s);
+
+  // Body/uniform
+  ctx.fillStyle=uniformTop;
+  ctx.beginPath();
+  ctx.moveTo(35*s,85*s); ctx.lineTo(25*s,158*s);
+  ctx.lineTo(105*s,158*s); ctx.lineTo(95*s,85*s);
+  ctx.closePath();ctx.fill();
+  // Collar
+  ctx.fillStyle=skirtColor;
+  ctx.beginPath();
+  ctx.moveTo(55*s,85*s); ctx.lineTo(65*s,105*s); ctx.lineTo(75*s,85*s);
+  ctx.closePath();ctx.fill();
+
+  // Neck
+  ctx.fillStyle=skin;
+  ctx.fillRect(53*s,62*s,24*s,26*s);
+
+  // Head
+  ctx.fillStyle=skin;
+  ctx.beginPath();
+  ctx.arc(65*s,45*s,37*s,0,Math.PI*2);
+  ctx.fill();
+
+  // Hair back
+  ctx.fillStyle=hairColor;
+  ctx.beginPath();
+  ctx.arc(65*s,40*s,40*s,Math.PI,0);
+  ctx.fill();
+  ctx.fillRect(25*s,25*s,18*s,55*s);
+  ctx.fillRect(87*s,25*s,18*s,55*s);
+
+  // Eyes
+  const eyeY=43*s, eyeSpacing=15*s, eyeW=10*s, eyeH=12*s;
+  // White
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.ellipse(65*s-eyeSpacing,eyeY,eyeW,eyeH,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(65*s+eyeSpacing,eyeY,eyeW,eyeH,0,0,Math.PI*2);ctx.fill();
+  // Iris
+  ctx.fillStyle=eyeColor;
+  ctx.beginPath();ctx.arc(65*s-eyeSpacing+1*s,eyeY,7*s,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(65*s+eyeSpacing+1*s,eyeY,7*s,0,Math.PI*2);ctx.fill();
+  // Pupil
+  ctx.fillStyle='#111';
+  ctx.beginPath();ctx.arc(65*s-eyeSpacing+1*s,eyeY,3.5*s,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(65*s+eyeSpacing+1*s,eyeY,3.5*s,0,Math.PI*2);ctx.fill();
+  // Highlight
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(65*s-eyeSpacing-1*s,eyeY-3*s,3*s,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(65*s+eyeSpacing-1*s,eyeY-3*s,3*s,0,Math.PI*2);ctx.fill();
+
+  // Eyebrows
+  ctx.strokeStyle=hairColor;ctx.lineWidth=1.8*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(65*s-eyeSpacing-8*s,eyeY-14*s);ctx.lineTo(65*s-eyeSpacing+8*s,eyeY-15*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(65*s+eyeSpacing+8*s,eyeY-14*s);ctx.lineTo(65*s+eyeSpacing-8*s,eyeY-15*s);ctx.stroke();
+
+  // Glasses
+  if(hasGlasses){
+    ctx.strokeStyle='#4a4040';ctx.lineWidth=1.5*s;
+    ctx.beginPath();ctx.arc(65*s-eyeSpacing,eyeY,13*s,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(65*s+eyeSpacing,eyeY,13*s,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(65*s-eyeSpacing+13*s,eyeY);ctx.lineTo(65*s+eyeSpacing-13*s,eyeY);ctx.stroke();
+  }
+
+  // Nose
+  ctx.strokeStyle='#d4a088';ctx.lineWidth=1*s;
+  ctx.beginPath();ctx.arc(65*s,eyeY+12*s,3*s,0,Math.PI);ctx.stroke();
+
+  // Mouth
+  ctx.strokeStyle='#c08070';ctx.lineWidth=1.5*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(65*s,eyeY+22*s,8*s,0.1*Math.PI,0.9*Math.PI);ctx.stroke();
+
+  // Blush
+  ctx.fillStyle='rgba(255,150,150,0.25)';
+  ctx.beginPath();ctx.ellipse(65*s-eyeSpacing-12*s,eyeY+10*s,8*s,5*s,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(65*s+eyeSpacing+12*s,eyeY+10*s,8*s,5*s,0,0,Math.PI*2);ctx.fill();
+}
+
+function drawWanqing(expression){
+  const c=document.createElement('canvas');
+  c.width=260;c.height=410;
+  const ctx=c.getContext('2d');
+  drawChibiBase(ctx,260,410,'#FFD5B8','#1a1018','#5a4060',
+    '#f5f0e8','#1a2a4a',false);
+  // Long hair front strands
+  const s=2;
+  ctx.fillStyle='#1a1018';
+  ctx.beginPath();ctx.moveTo(27*s,40*s);ctx.lineTo(18*s,95*s);ctx.lineTo(36*s,70*s);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(103*s,40*s);ctx.lineTo(112*s,95*s);ctx.lineTo(94*s,70*s);ctx.closePath();ctx.fill();
+  // Hair ribbon
+  ctx.fillStyle='#c44a5a';
+  ctx.fillRect(24*s,55*s,8*s,14*s);
+  ctx.fillRect(98*s,55*s,8*s,14*s);
+
+  // Expression adjustments
+  if(expression==='happy'){
+    ctx.clearRect(100*s,55*s,40*s,25*s); // clear mouth area
+    ctx.strokeStyle='#c44a5a';ctx.lineWidth=2*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(65*s,75*s,10*s,0.05*Math.PI,0.95*Math.PI);ctx.stroke();
+    // Sparkle eyes
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(50*s-2*s,43*s-4*s,5*s,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(80*s-2*s,43*s-4*s,5*s,0,Math.PI*2);ctx.fill();
+  }else if(expression==='surprised'){
+    ctx.clearRect(85*s,60*s,50*s,30*s);
+    ctx.fillStyle='#FFD5B8';ctx.fillRect(85*s,60*s,50*s,30*s);
+    ctx.strokeStyle='#c08070';ctx.lineWidth=2*s;
+    ctx.beginPath();ctx.arc(65*s,82*s,6*s,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c08070';ctx.beginPath();ctx.arc(65*s,82*s,6*s,0,Math.PI*2);ctx.fill();
+  }else if(expression==='shy'){
+    ctx.clearRect(80*s,55*s,50*s,35*s);
+    ctx.fillStyle='#FFD5B8';ctx.fillRect(80*s,55*s,50*s,35*s);
+    ctx.fillStyle='rgba(255,130,130,0.4)';
+    ctx.beginPath();ctx.ellipse(50*s-12*s,53*s+10*s,12*s,7*s,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(80*s+12*s,53*s+10*s,12*s,7*s,0,0,Math.PI*2);ctx.fill();
+  }
+  return c;
+}
+
+function drawChenhao(expression){
+  const c=document.createElement('canvas');
+  c.width=260;c.height=410;
+  const ctx=c.getContext('2d');
+  drawChibiBase(ctx,260,410,'#FFD5B8','#5a3020','#4a7080',
+    '#e8e4e0','#2a3040',false);
+  const s=2;
+  // Spiky hair
+  ctx.fillStyle='#5a3020';
+  ctx.beginPath();ctx.moveTo(25*s,25*s);ctx.lineTo(20*s,5*s);ctx.lineTo(40*s,18*s);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(45*s,18*s);ctx.lineTo(55*s,0);ctx.lineTo(65*s,15*s);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(65*s,15*s);ctx.lineTo(75*s,-2*s);ctx.lineTo(85*s,18*s);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(90*s,18*s);ctx.lineTo(105*s,5*s);ctx.lineTo(105*s,25*s);ctx.closePath();ctx.fill();
+
+  if(expression==='happy'){
+    ctx.clearRect(95*s,60*s,45*s,25*s);
+    ctx.fillStyle='#FFD5B8';ctx.fillRect(95*s,60*s,45*s,25*s);
+    ctx.strokeStyle='#4a3020';ctx.lineWidth=2*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(65*s,78*s,12*s,0.05*Math.PI,0.95*Math.PI);ctx.stroke();
+  }
+  return c;
+}
+
+function drawTeacher(expression){
+  const c=document.createElement('canvas');
+  c.width=260;c.height=410;
+  const ctx=c.getContext('2d');
+  drawChibiBase(ctx,260,410,'#FFD5B8','#3a2a1a','#6a5040',
+    '#d8d4d0','#3a3040',true);
+  const s=2;
+  // Short hair
+  ctx.fillStyle='#3a2a1a';
+  ctx.beginPath();ctx.arc(65*s,40*s,41*s,Math.PI,0);ctx.fill();
+  ctx.fillRect(24*s,22*s,20*s,40*s);
+  ctx.fillRect(86*s,22*s,20*s,40*s);
+  return c;
+}
+
+// ==================== CG DRAWING ====================
+function drawCG(endingId){
+  const canvas=document.getElementById('cg-canvas');
+  const w=640,h=400;
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');
+
+  if(endingId==='ending_a'){
+    // Sunset sky
+    const sky=ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#4a6fa5');sky.addColorStop(0.3,'#e8a87c');
+    sky.addColorStop(0.55,'#d4745c');sky.addColorStop(0.75,'#c44a6a');
+    sky.addColorStop(1,'#2a1a3a');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    // Sun
+    ctx.fillStyle='rgba(255,220,180,0.9)';
+    ctx.beginPath();ctx.arc(320,210,50,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,240,220,0.4)';
+    ctx.beginPath();ctx.arc(320,210,70,0,Math.PI*2);ctx.fill();
+    // Ground
+    ctx.fillStyle='#2a1a3a';ctx.fillRect(0,330,w,70);
+    // Cherry tree trunk
+    ctx.fillStyle='#3a2018';
+    ctx.fillRect(300,180,20,160);
+    ctx.beginPath();ctx.moveTo(310,200);ctx.lineTo(330,160);ctx.lineTo(350,170);ctx.fill();
+    ctx.beginPath();ctx.moveTo(310,220);ctx.lineTo(280,180);ctx.lineTo(295,175);ctx.fill();
+    // Cherry blossoms (clusters)
+    function drawBlossomCluster(cx,cy,r){
+      ctx.fillStyle='rgba(255,180,190,0.8)';
+      for(let i=0;i<8;i++){
+        const a=Math.random()*Math.PI*2, d=Math.random()*r;
+        ctx.beginPath();ctx.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,6+Math.random()*10,0,Math.PI*2);ctx.fill();
+      }
+    }
+    drawBlossomCluster(310,150,60);drawBlossomCluster(280,140,40);
+    drawBlossomCluster(340,130,45);drawBlossomCluster(260,165,35);
+    drawBlossomCluster(350,155,35);
+    // Two figures
+    ctx.fillStyle='#1a1a2a';
+    ctx.beginPath();ctx.arc(270,290,18,Math.PI,0);ctx.fill(); // head1
+    ctx.fillRect(258,290,24,35); // body1
+    ctx.beginPath();ctx.arc(350,290,18,Math.PI,0);ctx.fill(); // head2
+    ctx.fillRect(338,290,24,35); // body2
+    // Skirt on figure2
+    ctx.fillStyle='#2a2a4a';
+    ctx.beginPath();ctx.moveTo(338,318);ctx.lineTo(362,318);ctx.lineTo(368,330);ctx.lineTo(332,330);ctx.fill();
+    // Hands touching
+    ctx.strokeStyle='#1a1a2a';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(285,305);ctx.lineTo(340,305);ctx.stroke();
+    // Falling petals
+    for(let i=0;i<25;i++){
+      ctx.fillStyle=`rgba(255,${170+Math.random()*50},${180+Math.random()*30},${0.4+Math.random()*0.5})`;
+      const px=Math.random()*w, py=Math.random()*h;
+      ctx.beginPath();ctx.arc(px,py,2+Math.random()*4,0,Math.PI*2);ctx.fill();
+    }
+  }else if(endingId==='ending_b'){
+    // Sunset at school gate
+    const sky=ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#3a2a4a');sky.addColorStop(0.25,'#8b5a7a');
+    sky.addColorStop(0.5,'#d4847a');sky.addColorStop(0.7,'#f0b090');
+    sky.addColorStop(1,'#3a2030');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    // Gate pillars
+    ctx.fillStyle='#4a3a30';
+    ctx.fillRect(200,120,30,230);ctx.fillRect(410,120,30,230);
+    ctx.fillRect(190,110,260,15);
+    // School sign
+    ctx.fillStyle='#5a4a3a';ctx.fillRect(250,125,140,35);
+    ctx.fillStyle='#d8c8a0';ctx.font='bold 16px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('育 才 中 学',270,148);
+    // Ground
+    ctx.fillStyle='#3a2030';ctx.fillRect(0,340,w,60);
+    // Figure walking away
+    ctx.fillStyle='#1a1020';
+    ctx.beginPath();ctx.arc(350,295,16,Math.PI,0);ctx.fill();
+    ctx.fillRect(338,295,24,35);
+    // Shadow stretching back
+    ctx.fillStyle='rgba(0,0,0,0.2)';
+    ctx.beginPath();ctx.ellipse(300,340,50,8,0,0,Math.PI*2);ctx.fill();
+  }else if(endingId==='ending_c'){
+    // Quiet afternoon
+    const sky=ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#7a9eb8');sky.addColorStop(0.4,'#b8c8d8');
+    sky.addColorStop(0.7,'#d8c8b0');sky.addColorStop(1,'#8a7060');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    // Clouds
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    [{x:100,y:50,r:30},{x:140,y:40,r:25},{x:450,y:70,r:35},{x:500,y:55,r:28}].forEach(cld=>{
+      ctx.beginPath();ctx.arc(cld.x,cld.y,cld.r,0,Math.PI*2);ctx.fill();
+    });
+    // Buildings in distance
+    ctx.fillStyle='#8a7a70';
+    ctx.fillRect(0,220,80,130);ctx.fillRect(100,200,60,150);
+    ctx.fillRect(180,230,70,120);ctx.fillRect(500,210,80,140);
+    ctx.fillRect(560,240,90,110);
+    // Trees
+    ctx.fillStyle='#6a8a5a';
+    [{x:80,y:200,r:25},{x:180,y:210,r:20},{x:500,y:195,r:22}].forEach(t=>{
+      ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();
+    });
+    // Road/path
+    ctx.fillStyle='#c8b898';
+    ctx.beginPath();ctx.moveTo(250,400);ctx.lineTo(350,280);ctx.lineTo(420,280);ctx.lineTo(500,400);ctx.fill();
+    // Figure walking
+    ctx.fillStyle='#2a2020';
+    ctx.beginPath();ctx.arc(370,270,14,Math.PI,0);ctx.fill();
+    ctx.fillRect(359,270,22,30);
+    // Long shadow
+    ctx.fillStyle='rgba(0,0,0,0.15)';
+    ctx.beginPath();ctx.ellipse(340,395,40,8,0,0,Math.PI*2);ctx.fill();
+  }
+}
+
+// ==================== GAME ENGINE ====================
+class VNEngine{
+  constructor(){
+    this.flags={};
+    this.history=[];
+    this.currentLine=null;
+    this.isTyping=false;
+    this.typeTimer=null;
+    this.autoMode=false;
+    this.autoTimer=null;
+    this.textSpeed=30; // ms per char
+    this.activeChars=[];
+    this.choiceCallback=null;
+  }
+
+  start(){
+    this.flags={};
+    this.history=[];
+    this.activeChars=[];
+    this.currentLine='s00';
+    if(this.autoTimer) clearTimeout(this.autoTimer);
+    this.autoMode=false;
+    updateAutoBtn();
+    this.render();
+  }
+
+  render(){
+    const line=SCENES[this.currentLine];
+    if(!line){
+      // Check if it's a choice point
+      if(CHOICES[this.currentLine]) return this.showChoice(CHOICES[this.currentLine]);
+      // Check if it's an ending
+      if(ENDINGS[this.currentLine]) return this.showEnding(this.currentLine);
+      // Try flow
+      const n=getNext(this.currentLine);
+      if(n){
+        if(CHOICES[n]){this.currentLine=n;this.render();return;}
+        if(ENDINGS[n]){this.showEnding(n);return;}
+        this.currentLine=n;this.render();return;
+      }
+      console.warn('Unknown line:',this.currentLine);
+      return;
+    }
+    this.history.push(this.currentLine);
+
+    // Update background
+    if(line.bg) this.changeBG(line.bg);
+
+    // Update characters
+    if(line.c!==undefined) this.updateChars(line.c||[]);
+
+    // Show speaker & text
+    this.showSpeaker(line.s);
+    this.typeText(line.t);
+
+    // Schedule auto advance
+    if(this.autoMode) this.scheduleAuto(line.t.length);
+  }
+
+  showSpeaker(speaker){
+    const tag=document.getElementById('speaker-tag');
+    if(speaker==='旁白'){
+      tag.classList.add('hidden');
+    }else{
+      tag.textContent=speaker;
+      tag.classList.remove('hidden');
+    }
+  }
+
+  typeText(text){
+    if(this.typeTimer) clearTimeout(this.typeTimer);
+    this.isTyping=true;
+    const el=document.getElementById('dialogue-text');
+    el.textContent='';
+    const indicator=document.getElementById('click-indicator');
+    indicator.style.display='none';
+
+    let i=0;
+    const type=()=>{
+      if(i<text.length){
+        el.textContent+=text[i];
+        i++;
+        this.typeTimer=setTimeout(type,this.textSpeed);
+      }else{
+        this.isTyping=false;
+        indicator.style.display='block';
+        this.typeTimer=null;
+      }
+    };
+    type();
+  }
+
+  completeText(){
+    if(!this.isTyping) return false;
+    if(this.typeTimer) clearTimeout(this.typeTimer);
+    this.typeTimer=null;
+    const line=SCENES[this.currentLine];
+    if(line) document.getElementById('dialogue-text').textContent=line.t;
+    this.isTyping=false;
+    document.getElementById('click-indicator').style.display='block';
+    return true;
+  }
+
+  advance(){
+    if(this.isTyping){
+      this.completeText();
+      return;
+    }
+    this.hideChoices();
+    const next=getNext(this.currentLine);
+    if(!next){
+      console.warn('No next for',this.currentLine);
+      return;
+    }
+    if(ENDINGS[next]){this.showEnding(next);return;}
+    if(CHOICES[next]){this.currentLine=next;this.render();return;}
+    this.currentLine=next;
+    this.render();
+  }
+
+  showChoice(choiceData){
+    if(this.autoTimer) clearTimeout(this.autoTimer);
+    const container=document.getElementById('choices-container');
+    container.innerHTML='';
+    choiceData.options.forEach((opt,i)=>{
+      const btn=document.createElement('button');
+      btn.className='choice-btn';
+      btn.textContent=opt.text;
+      btn.addEventListener('click',()=>{
+        if(opt.setFlag) Object.assign(this.flags,opt.setFlag);
+        this.hideChoices();
+        this.currentLine=opt.next;
+        this.render();
+      });
+      // Staggered appearance
+      btn.style.opacity='0';
+      btn.style.transform='translateY(20px)';
+      container.appendChild(btn);
+      setTimeout(()=>{
+        btn.style.transition='all 0.35s ease';
+        btn.style.opacity='1';
+        btn.style.transform='translateY(0)';
+      },100+i*120);
+    });
+    container.classList.remove('hidden');
+    // Hide dialogue indicator during choices
+    document.getElementById('click-indicator').style.display='none';
+  }
+
+  hideChoices(){
+    const container=document.getElementById('choices-container');
+    container.classList.add('hidden');
+    container.innerHTML='';
+    document.getElementById('click-indicator').style.display='block';
+  }
+
+  changeBG(bgClass){
+    const layer=document.getElementById('bg-layer');
+    // Swap bg classes atomically — no gap, no black flash
+    const old=layer.className.split(' ').filter(c=>c.startsWith('bg-'));
+    old.forEach(c=>layer.classList.remove(c));
+    layer.classList.add(bgClass);
+  }
+
+  updateChars(chars){
+    // Normalize: allow both ['wanqing'] and [{id:'wanqing'}]
+    chars=chars.map(c=>typeof c==='string'?{id:c}:c);
+    const layer=document.getElementById('character-layer');
+    // Track which chars to keep
+    const newIds=chars.map(c=>c.id);
+    // Remove chars not in new list
+    layer.querySelectorAll('.char-card').forEach(card=>{
+      if(!newIds.includes(card.dataset.charId)){
+        card.classList.add('hidden');
+        setTimeout(()=>card.remove(),500);
+      }
+    });
+    // Add/update chars
+    chars.forEach((c,i)=>{
+      let card=layer.querySelector(`[data-char-id="${c.id}"]`);
+      if(!card){
+        card=this.createCharCard(c);
+        card.style.opacity='0';
+        card.style.transform='translateY(40px)';
+        layer.appendChild(card);
+        requestAnimationFrame(()=>{
+          card.style.transition='all 0.5s ease';
+          card.style.opacity='1';
+          card.style.transform='translateY(0)';
+        });
+      }
+      // All chars shown are 'on stage' - speaking state set separately
+      card.classList.remove('off','hidden');
+      card.style.order=i;
+    });
+    this.activeChars=chars;
+    this.highlightSpeaker();
+  }
+
+  createCharCard(c){
+    const card=document.createElement('div');
+    card.className='char-card';
+    card.dataset.charId=c.id;
+
+    const canvas=document.createElement('canvas');
+    canvas.className='char-canvas';
+    canvas.width=130;canvas.height=205;
+    const ctx=canvas.getContext('2d');
+
+    // Render character at 2x then downscale to 130x205
+    let src;
+    if(c.id==='wanqing') src=drawWanqing('neutral');
+    else if(c.id==='chenhao') src=drawChenhao('neutral');
+    else src=drawTeacher('neutral');
+    ctx.drawImage(src,0,0,130,205);
+
+    const name=document.createElement('div');
+    name.className='char-name';
+    if(c.id==='wanqing') name.textContent='苏晚晴';
+    else if(c.id==='chenhao') name.textContent='陈浩';
+    else name.textContent='老师';
+
+    card.append(canvas,name);
+    return card;
+  }
+
+  highlightSpeaker(){
+    const layer=document.getElementById('character-layer');
+    const line=SCENES[this.currentLine];
+    const speaker=line?line.s:'';
+    layer.querySelectorAll('.char-card').forEach(card=>{
+      const charName=card.querySelector('.char-name').textContent;
+      if(charName===speaker){
+        card.classList.add('speaking');
+        card.classList.remove('off');
+      }else{
+        card.classList.remove('speaking');
+        if(speaker!=='旁白') card.classList.add('off');
+      }
+    });
+  }
+
+  scheduleAuto(textLen){
+    if(!this.autoMode) return;
+    if(this.autoTimer) clearTimeout(this.autoTimer);
+    const duration=textLen*this.textSpeed+1500; // typing time + reading pause
+    this.autoTimer=setTimeout(()=>{
+      if(this.autoMode&&!this.isTyping) this.advance();
+    },duration);
+  }
+
+  showEnding(endingId){
+    if(this.autoTimer) clearTimeout(this.autoTimer);
+    const ending=ENDINGS[endingId];
+    if(!ending) return;
+
+    // Update background
+    if(ending.bg) this.changeBG(ending.bg);
+
+    // Cherry blossoms for Ending A
+    if(ending.petals) this.startPetals();
+
+    // Draw CG illustration
+    drawCG(endingId);
+    const overlay=document.getElementById('cg-overlay');
+    overlay.classList.add('show');
+
+    // Clear characters
+    this.updateChars([]);
+
+    // Hide dialogue elements
+    document.getElementById('textbox-container').style.opacity='0';
+    document.getElementById('choices-container').classList.add('hidden');
+    document.getElementById('ui-bar').style.opacity='0';
+
+    const screen=document.getElementById('ending-screen');
+    document.getElementById('ending-title').textContent=ending.title;
+    document.getElementById('ending-subtitle').textContent=ending.subtitle;
+    document.getElementById('ending-text').textContent=ending.text;
+    screen.classList.add('show');
+  }
+
+  hideEnding(){
+    const screen=document.getElementById('ending-screen');
+    screen.classList.remove('show');
+    document.getElementById('cg-overlay').classList.remove('show');
+    document.getElementById('textbox-container').style.opacity='1';
+    document.getElementById('ui-bar').style.opacity='1';
+    this.stopPetals();
+  }
+
+  startPetals(){
+    const container=document.getElementById('particles');
+    this.stopPetals();
+    this.petalInterval=setInterval(()=>{
+      if(container.children.length>30) return;
+      const petal=document.createElement('div');
+      petal.className='petal';
+      petal.style.left=Math.random()*100+'%';
+      petal.style.setProperty('--drift',(Math.random()-0.5)*200+'px');
+      petal.style.animationDuration=(4+Math.random()*6)+'s';
+      petal.style.animationDelay=Math.random()*2+'s';
+      petal.style.width=(6+Math.random()*10)+'px';
+      petal.style.height=(6+Math.random()*10)+'px';
+      container.appendChild(petal);
+      petal.addEventListener('animationend',()=>petal.remove());
+    },600);
+  }
+
+  stopPetals(){
+    if(this.petalInterval) clearInterval(this.petalInterval);
+    this.petalInterval=null;
+    document.getElementById('particles').innerHTML='';
+  }
+
+  save(){
+    const data={
+      currentLine:this.currentLine,
+      flags:this.flags,
+      history:this.history,
+      activeChars:this.activeChars,
+    };
+    localStorage.setItem('vn17_save',JSON.stringify(data));
+    return true;
+  }
+
+  load(){
+    const raw=localStorage.getItem('vn17_save');
+    if(!raw) return false;
+    try{
+      const data=JSON.parse(raw);
+      this.flags=data.flags||{};
+      this.history=data.history||[];
+      this.activeChars=data.activeChars||[];
+      this.currentLine=data.currentLine||'s00';
+      this.hideChoices();
+      this.hideEnding();
+      this.stopPetals();
+      document.getElementById('textbox-container').style.opacity='1';
+      document.getElementById('ui-bar').style.opacity='1';
+      return true;
+    }catch(e){return false;}
+  }
+}
+
+// ==================== GLOBAL INSTANCE ====================
+const engine=new VNEngine();
+
+// ==================== UI FUNCTIONS ====================
+function startGame(){
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('textbox-container').style.opacity='1';
+  document.getElementById('ui-bar').style.opacity='1';
+  engine.start();
+}
+
+function restartGame(){
+  engine.hideEnding();
+  engine.stopPetals();
+  engine.start();
+}
+
+function saveGame(){
+  if(engine.save()){
+    flashBtn('btn-save','已存档 ✓');
+    updateLoadBtn();
+  }
+}
+
+function loadGame(){
+  if(engine.load()){
+    engine.render();
+    flashBtn('btn-load','已读档 ✓');
+  }
+}
+
+function flashBtn(id,text){
+  const btn=document.getElementById(id);
+  const orig=btn.textContent;
+  btn.textContent=text;
+  setTimeout(()=>{btn.textContent=orig;},1200);
+}
+
+function updateLoadBtn(){
+  const btn=document.getElementById('load-btn');
+  if(localStorage.getItem('vn17_save')){
+    btn.classList.remove('no-save');
+  }else{
+    btn.classList.add('no-save');
+  }
+}
+
+function toggleAuto(){
+  engine.autoMode=!engine.autoMode;
+  updateAutoBtn();
+  if(engine.autoMode&&!engine.isTyping&&!CHOICES[engine.currentLine]&&!ENDINGS[engine.currentLine]){
+    engine.advance();
+  }
+}
+
+function updateAutoBtn(){
+  const btn=document.getElementById('btn-auto');
+  if(engine.autoMode){
+    btn.classList.add('active');
+    btn.textContent='自动:开';
+  }else{
+    btn.classList.remove('active');
+    btn.textContent='自动';
+  }
+}
+
+function toggleSettings(){
+  const panel=document.getElementById('settings-panel');
+  panel.classList.toggle('hidden');
+}
+
+function updateSpeed(val){
+  engine.textSpeed=parseInt(val);
+  document.getElementById('speed-val').textContent=val+'ms';
+}
+
+// ==================== EVENT HANDLERS ====================
+document.getElementById('textbox').addEventListener('click',(e)=>{
+  // Don't advance if clicking a choice button
+  if(e.target.closest('.choice-btn')) return;
+  engine.advance();
+});
+
+document.addEventListener('keydown',(e)=>{
+  if(e.code==='Space'||e.code==='Enter'){
+    e.preventDefault();
+    if(document.getElementById('title-screen').classList.contains('hidden')){
+      engine.advance();
+    }
+  }
+  if(e.code==='KeyA'){
+    toggleAuto();
+  }
+  if(e.code==='Escape'){
+    toggleSettings();
+  }
+});
+
+// ==================== INIT ====================
+function init(){
+  updateLoadBtn();
+  // Hide game UI initially
+  document.getElementById('textbox-container').style.opacity='0';
+  document.getElementById('ui-bar').style.opacity='0';
+  document.getElementById('speaker-tag').classList.add('hidden');
+  document.getElementById('dialogue-text').textContent='';
+}
+
+init();
+console.log('🌸 《十七岁的夏天》已就绪');
+console.log('   操作：点击对话框 / 空格键 推进对话');
+console.log('   快捷键：A=自动模式  Esc=设置');
+</script>
+
+</body>
+</html>
